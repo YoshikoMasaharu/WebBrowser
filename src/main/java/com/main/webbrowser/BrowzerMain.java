@@ -9,7 +9,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.JMenuBar;
 import javax.swing.JMenu;
 import javax.swing.JPopupMenu;
-import javax.swing.ImageIcon;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -48,6 +49,10 @@ class BrowserFrame extends JFrame {
 	private final JPanel statusbarpanel;
 	
 	private final JMenuBar menulist;
+	
+	private final JMenuItem exitMenu = new JMenuItem("終了");
+	private final JMenuItem reloadMenu = new JMenuItem("更新");
+	private final JMenuItem versionInfo = new JMenuItem("バージョン情報");
 	
 	private final JButton back = new JButton("←");
 	private final JButton forward = new JButton("→");
@@ -180,6 +185,19 @@ class BrowserFrame extends JFrame {
 			browser_.reload();
 		});
 		
+		exitMenu.addActionListener(e -> {
+			exitApp();
+		});
+		
+		reloadMenu.addActionListener(e -> {
+			browser_.reload();
+		});
+		
+		versionInfo.addActionListener(e -> {
+			JOptionPane.showMessageDialog(BrowserFrame.this, "VERSION: DEMO", "バージョン情報",
+					JOptionPane.INFORMATION_MESSAGE);
+		});
+		
 		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
 		menulist = new JMenuBar();
 		JMenu fileMenu = new JMenu("ファイル(F)");
@@ -197,6 +215,10 @@ class BrowserFrame extends JFrame {
 		menulist.add(helpMenu);
 		
 		this.setJMenuBar(menulist);
+		
+		fileMenu.add(exitMenu);
+		viewMenu.add(reloadMenu);
+		helpMenu.add(versionInfo);
 		
 		statusBar.setText(" ");
 		
@@ -225,8 +247,7 @@ class BrowserFrame extends JFrame {
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosing(WindowEvent e) {
-				CefApp.getInstance().dispose();
-				dispose();
+				exitApp();
 			}
 		});
 		
@@ -234,5 +255,10 @@ class BrowserFrame extends JFrame {
 		this.setSize(800, 600);
 		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		setVisible(true);
+	}
+	
+	private void exitApp() {
+		CefApp.getInstance().dispose();
+		dispose();
 	}
 }
