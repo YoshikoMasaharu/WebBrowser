@@ -3,6 +3,7 @@ package com.main.webbrowser;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.JMenuBar;
@@ -28,14 +29,12 @@ import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefFocusHandlerAdapter;
 import org.cef.handler.CefLoadHandlerAdapter;
 
-import java.util.List;
-
 public class BrowzerMain {
 
 	public static void main(String[] args) throws UnsupportedPlatformException,
 						CefInitializationException, IOException, InterruptedException {
 		boolean useOsr = false;
-		BrowserFrame frame = new BrowserFrame("https://ja.wikipedia.org/wiki/Internet_Explorer_6", useOsr, false, args);
+		BrowserFrame frame = new BrowserFrame("https://www.youtube.com/", useOsr, false, args);
 	}
 }
 
@@ -46,12 +45,15 @@ class BrowserFrame extends JFrame {
 	private final JPanel panel;
 	private final JPanel toolpanel;
 	private final JPanel gather;
+	private final JPanel statusbarpanel;
 	
 	private final JMenuBar menulist;
 	
 	private final JButton back = new JButton("←");
 	private final JButton forward = new JButton("→");
 	private final JButton reload = new JButton("reload");
+	
+	private final JLabel statusBar = new JLabel();
 	
 	private final JTextField address_;
 	private final CefApp cefApp_;
@@ -108,6 +110,13 @@ class BrowserFrame extends JFrame {
 					BrowserFrame.this.setTitle(text + " - Original InternetSurfing");
 				});
 			}
+			
+			@Override
+			public void onStatusMessage(CefBrowser browser, String value) {
+				SwingUtilities.invokeLater(() -> {
+					statusBar.setText(value);
+				});
+			}
 		});
 		
 		address_.addFocusListener(new FocusAdapter() {
@@ -145,6 +154,12 @@ class BrowserFrame extends JFrame {
 				SwingUtilities.invokeLater(() -> {
 					back.setEnabled(canGoBack);
 					forward.setEnabled(canGoForward);
+					
+					if(isLoading) {
+						statusBar.setText("読み込み中...");
+					}else {
+						statusBar.setText(" ");
+					}
 				});
 			}
 		});
@@ -183,12 +198,16 @@ class BrowserFrame extends JFrame {
 		
 		this.setJMenuBar(menulist);
 		
+		statusBar.setText(" ");
+		
 		panel = new JPanel();
 		toolpanel = new JPanel();
 		gather = new JPanel();
+		statusbarpanel = new JPanel();
 		
 		panel.setLayout(new BorderLayout());
 		gather.setLayout(new BorderLayout());
+		statusbarpanel.setLayout(new BorderLayout());
 		
 		toolpanel.add(back);
 		toolpanel.add(forward);
@@ -197,8 +216,11 @@ class BrowserFrame extends JFrame {
 		gather.add(toolpanel, BorderLayout.WEST);
 		gather.add(address_, BorderLayout.CENTER);
 		
+		statusbarpanel.add(statusBar);
+		
 		panel.add(gather, BorderLayout.NORTH);
 		panel.add(browerUI_, BorderLayout.CENTER);
+		panel.add(statusbarpanel, BorderLayout.SOUTH);
 		
 		addWindowListener(new WindowAdapter() {
 			@Override
