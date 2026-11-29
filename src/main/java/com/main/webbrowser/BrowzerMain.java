@@ -19,6 +19,9 @@ import java.awt.event.*;
 import java.awt.*;
 import java.io.*;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 import me.friwi.jcefmaven.*;
 import org.cef.CefApp;
 import org.cef.CefApp.CefAppState;
@@ -31,11 +34,13 @@ import org.cef.handler.CefFocusHandlerAdapter;
 import org.cef.handler.CefLoadHandlerAdapter;
 
 public class BrowzerMain {
+	static final String GOOGLE_URL = "https://www.google.com/?hl=ja&zx=1795964546836";
+	static final String YOUTUBE_URL = "https://www.youtube.com/";
 
 	public static void main(String[] args) throws UnsupportedPlatformException,
 						CefInitializationException, IOException, InterruptedException {
 		boolean useOsr = false;
-		BrowserFrame frame = new BrowserFrame("https://www.youtube.com/", useOsr, false, args);
+		BrowserFrame frame = new BrowserFrame(GOOGLE_URL, useOsr, false, args);
 	}
 }
 
@@ -97,7 +102,13 @@ class BrowserFrame extends JFrame {
 		address_.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				browser_.loadURL(address_.getText());
+				String url = toURL(address_.getText());
+				
+				if(url == null) {
+					return;
+				}else {
+					browser_.loadURL(url);
+				}
 			}
 		});
 		
@@ -260,5 +271,34 @@ class BrowserFrame extends JFrame {
 	private void exitApp() {
 		CefApp.getInstance().dispose();
 		dispose();
+	}
+	
+	private String toURL(String url) {
+		String googleUrl = "https://www.google.com/search?q=";
+		String str = url.trim();
+		String adjust;
+		
+		if(str.isEmpty()) {
+			return null;
+		}else if(str.contains(" ")) {
+			adjust = googleUrl + urlEncoder(str);
+		}else if(str.startsWith("https://") || str.startsWith("http://")) {
+			adjust = str;
+		}else if(str.contains(".") || str.startsWith("localhost")) {
+			if(str.startsWith("localhost")) {
+				adjust = "http://" + str;
+			}else {
+				adjust = "https://" + str;
+			}
+		}else {
+			adjust = googleUrl + urlEncoder(str);
+		}
+		
+		return adjust;
+	}
+	
+	private String urlEncoder(String url) {
+		String encodeURL = URLEncoder.encode(url, StandardCharsets.UTF_8);
+		return encodeURL;
 	}
 }
