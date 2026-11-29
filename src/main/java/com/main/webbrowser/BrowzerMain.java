@@ -231,7 +231,7 @@ class BrowserFrame extends JFrame {
 		viewMenu.add(reloadMenu);
 		helpMenu.add(versionInfo);
 		
-		statusBar.setText(" ");
+		statusBar.setPreferredSize(getPreferredSize());
 		
 		panel = new JPanel();
 		toolpanel = new JPanel();
