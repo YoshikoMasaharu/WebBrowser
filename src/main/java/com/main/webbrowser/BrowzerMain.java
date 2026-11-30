@@ -124,7 +124,7 @@ class BrowserFrame extends JFrame {
 			@Override
 			public void onTitleChange(CefBrowser browser, String text) {
 				SwingUtilities.invokeLater(() -> {
-					BrowserFrame.this.setTitle(text + " - Original InternetSurfing");
+					BrowserFrame.this.setTitle(text + " - Lathyrus Browser");
 				});
 			}
 			
