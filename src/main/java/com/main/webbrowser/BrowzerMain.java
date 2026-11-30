@@ -1,5 +1,7 @@
 package com.main.webbrowser;
 
+import java.util.Map;
+import java.util.HashMap;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JButton;
@@ -11,6 +13,7 @@ import javax.swing.JMenu;
 import javax.swing.JPopupMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JTabbedPane;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -65,11 +68,12 @@ class BrowserFrame extends JFrame {
 	
 	private final JLabel statusBar = new JLabel();
 	
+	private final JTabbedPane jTab;
+	final Map<Component, CefBrowser> urlMap = new HashMap<>();
+	
 	private final JTextField address_;
 	private final CefApp cefApp_;
 	private final CefClient client_;
-	private final CefBrowser browser_;
-	private final Component browerUI_;
 	private boolean browserFocus_ = true;
 	
 	public BrowserFrame(String startURL, boolean useOSR, boolean isTransparent, String[] args)
@@ -95,9 +99,6 @@ class BrowserFrame extends JFrame {
 		CefMessageRouter msgRouter = CefMessageRouter.create();
 		client_.addMessageRouter(msgRouter);
 		
-		browser_ = client_.createBrowser(startURL, useOSR, isTransparent);
-		browerUI_ = browser_.getUIComponent();
-		
 		address_ = new JTextField(startURL, 100);
 		address_.addActionListener(new ActionListener() {
 			@Override
@@ -107,7 +108,7 @@ class BrowserFrame extends JFrame {
 				if(url == null) {
 					return;
 				}else {
-					browser_.loadURL(url);
+					currentBrowser().loadURL(url);
 				}
 			}
 		});
@@ -181,19 +182,19 @@ class BrowserFrame extends JFrame {
 		});
 		
 		back.addActionListener(e -> {
-			if(browser_.canGoBack()) {
-				browser_.goBack();
+			if(currentBrowser().canGoBack()) {
+				currentBrowser().goBack();
 			}
 		});
 		
 		forward.addActionListener(e -> {
-			if(browser_.canGoForward()) {
-				browser_.goForward();
+			if(currentBrowser().canGoForward()) {
+				currentBrowser().goForward();
 			}
 		});
 		
 		reload.addActionListener(e -> {
-			browser_.reload();
+			currentBrowser().reload();
 		});
 		
 		exitMenu.addActionListener(e -> {
@@ -201,13 +202,16 @@ class BrowserFrame extends JFrame {
 		});
 		
 		reloadMenu.addActionListener(e -> {
-			browser_.reload();
+			currentBrowser().reload();
 		});
 		
 		versionInfo.addActionListener(e -> {
 			JOptionPane.showMessageDialog(BrowserFrame.this, "VERSION: DEMO", "バージョン情報",
 					JOptionPane.INFORMATION_MESSAGE);
 		});
+		
+		jTab = new JTabbedPane();
+		addTab(startURL);
 		
 		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
 		menulist = new JMenuBar();
@@ -231,7 +235,7 @@ class BrowserFrame extends JFrame {
 		viewMenu.add(reloadMenu);
 		helpMenu.add(versionInfo);
 		
-		statusBar.setPreferredSize(getPreferredSize());
+		statusBar.setPreferredSize(new Dimension(0, 20));
 		
 		panel = new JPanel();
 		toolpanel = new JPanel();
@@ -252,7 +256,7 @@ class BrowserFrame extends JFrame {
 		statusbarpanel.add(statusBar);
 		
 		panel.add(gather, BorderLayout.NORTH);
-		panel.add(browerUI_, BorderLayout.CENTER);
+		panel.add(jTab, BorderLayout.CENTER);
 		panel.add(statusbarpanel, BorderLayout.SOUTH);
 		
 		addWindowListener(new WindowAdapter() {
@@ -300,5 +304,25 @@ class BrowserFrame extends JFrame {
 	private String urlEncoder(String url) {
 		String encodeURL = URLEncoder.encode(url, StandardCharsets.UTF_8);
 		return encodeURL;
+	}
+	
+	private void addTab(String url) {
+		final CefBrowser browser;
+		final Component browserUI;
+		
+		boolean useOSR = false;
+		boolean isTransparent = false;
+		
+		browser = client_.createBrowser(url, useOSR, isTransparent);
+		browserUI = browser.getUIComponent();
+		
+		jTab.add("新しいタブ", browserUI);
+		jTab.setSelectedComponent(browserUI);
+		
+		urlMap.put(browserUI, browser);
+	}
+	
+	private CefBrowser currentBrowser() {
+		return urlMap.get(jTab.getSelectedComponent());
 	}
 }
