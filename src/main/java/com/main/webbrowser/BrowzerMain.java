@@ -21,6 +21,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.*;
 import java.awt.*;
 import java.io.*;
+import java.util.stream.Stream;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -123,16 +124,36 @@ class BrowserFrame extends JFrame {
 			
 			@Override
 			public void onTitleChange(CefBrowser browser, String text) {
+				
 				SwingUtilities.invokeLater(() -> {
+					
+					int compIndex = -1;
+					
+					for(Map.Entry<Component, CefBrowser> entry : urlMap.entrySet()) {
+						CefBrowser cb = entry.getValue();
+						
+						if(browser.equals(cb)) {
+							compIndex = jTab.indexOfComponent(entry.getKey());
+							break;
+						}
+					}
+					if(compIndex == -1) return;
+					jTab.setTitleAt(compIndex,text);
+					
+					if(!browser.equals(currentBrowser())) return;
 					BrowserFrame.this.setTitle(text + " - Lathyrus Browser");
 				});
 			}
 			
 			@Override
 			public void onStatusMessage(CefBrowser browser, String value) {
-				SwingUtilities.invokeLater(() -> {
+				if(!browser.equals(currentBrowser())) {
+					return;
+				}else {
+					SwingUtilities.invokeLater(() -> {
 					statusBar.setText(value);
-				});
+					});
+				}
 			}
 		});
 		
@@ -168,6 +189,9 @@ class BrowserFrame extends JFrame {
 					boolean isLoading,
 					boolean canGoBack,
 					boolean canGoForward) {
+				if(!browser.equals(currentBrowser())) {
+					return;
+				}else {
 				SwingUtilities.invokeLater(() -> {
 					back.setEnabled(canGoBack);
 					forward.setEnabled(canGoForward);
@@ -176,8 +200,9 @@ class BrowserFrame extends JFrame {
 						statusBar.setText("読み込み中...");
 					}else {
 						statusBar.setText(" ");
-					}
-				});
+						}
+					});
+				}
 			}
 		});
 		
