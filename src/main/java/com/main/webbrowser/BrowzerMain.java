@@ -14,6 +14,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
+import javax.swing.event.ChangeListener;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -60,6 +61,8 @@ class BrowserFrame extends JFrame {
 	private final JMenuBar menulist;
 	
 	private final JMenuItem exitMenu = new JMenuItem("終了");
+	private final JMenuItem newTabs = new JMenuItem("新しいタブ");
+	private final JMenuItem closeTabs = new JMenuItem("タブを閉じる");
 	private final JMenuItem reloadMenu = new JMenuItem("更新");
 	private final JMenuItem versionInfo = new JMenuItem("バージョン情報");
 	
@@ -118,15 +121,14 @@ class BrowserFrame extends JFrame {
 			@Override
 			public void onAddressChange(CefBrowser browser, CefFrame frame, String url) {
 				SwingUtilities.invokeLater(() -> {
+					if(!browser.equals(currentBrowser())) return;
 					address_.setText(url);
 				});
 			}
 			
 			@Override
 			public void onTitleChange(CefBrowser browser, String text) {
-				
 				SwingUtilities.invokeLater(() -> {
-					
 					int compIndex = -1;
 					
 					for(Map.Entry<Component, CefBrowser> entry : urlMap.entrySet()) {
@@ -141,7 +143,7 @@ class BrowserFrame extends JFrame {
 					jTab.setTitleAt(compIndex,text);
 					
 					if(!browser.equals(currentBrowser())) return;
-					BrowserFrame.this.setTitle(text + " - Lathyrus Browser");
+					BrowserFrame.this.setTitle(text + createTitle());
 				});
 			}
 			
@@ -230,12 +232,32 @@ class BrowserFrame extends JFrame {
 			currentBrowser().reload();
 		});
 		
+		newTabs.addActionListener(e -> {
+			addTab(BrowzerMain.GOOGLE_URL);
+		});
+		
+		closeTabs.addActionListener(e -> {
+			closeTab();
+		});
+		
 		versionInfo.addActionListener(e -> {
 			JOptionPane.showMessageDialog(BrowserFrame.this, "VERSION: DEMO", "バージョン情報",
 					JOptionPane.INFORMATION_MESSAGE);
 		});
 		
 		jTab = new JTabbedPane();
+		jTab.addChangeListener(e -> {
+			CefBrowser cb = currentBrowser();
+			
+			if(cb == null) return;
+			address_.setText(cb.getURL());
+			back.setEnabled(cb.canGoBack());
+			forward.setEnabled(cb.canGoForward());
+			
+			BrowserFrame.this.setTitle(jTab.getTitleAt(jTab.getSelectedIndex()) + createTitle());
+			statusBar.setText(" ");
+		});
+		
 		addTab(startURL);
 		
 		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
@@ -256,6 +278,9 @@ class BrowserFrame extends JFrame {
 		
 		this.setJMenuBar(menulist);
 		
+		fileMenu.add(newTabs);
+		fileMenu.add(closeTabs);
+		fileMenu.addSeparator();
 		fileMenu.add(exitMenu);
 		viewMenu.add(reloadMenu);
 		helpMenu.add(versionInfo);
@@ -341,13 +366,34 @@ class BrowserFrame extends JFrame {
 		browser = client_.createBrowser(url, useOSR, isTransparent);
 		browserUI = browser.getUIComponent();
 		
+		urlMap.put(browserUI, browser);
+		
 		jTab.add("新しいタブ", browserUI);
 		jTab.setSelectedComponent(browserUI);
+	}
+	
+	private void closeTab() {
+		CefBrowser cb;
+		Component c;
 		
-		urlMap.put(browserUI, browser);
+		c = jTab.getSelectedComponent();
+		cb = urlMap.get(c);
+		
+		if(c == null || cb == null) return;
+		jTab.remove(c);
+		urlMap.remove(c);
+		cb.close(true);
+		
+		if(urlMap.isEmpty()) {
+			exitApp();
+		}
 	}
 	
 	private CefBrowser currentBrowser() {
 		return urlMap.get(jTab.getSelectedComponent());
+	}
+	
+	private String createTitle() {
+		return " - Lathyrus Browser";
 	}
 }
