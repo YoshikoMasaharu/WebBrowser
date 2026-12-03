@@ -39,7 +39,7 @@ import org.cef.handler.CefFocusHandlerAdapter;
 import org.cef.handler.CefLoadHandlerAdapter;
 
 public class BrowzerMain {
-	static final String GOOGLE_URL = "https://www.google.com/?hl=ja&zx=1795964546836";
+	static final String GOOGLE_URL = "https://www.google.com/";
 	static final String YOUTUBE_URL = "https://www.youtube.com/";
 
 	public static void main(String[] args) throws UnsupportedPlatformException,
@@ -74,6 +74,7 @@ class BrowserFrame extends JFrame {
 	
 	private final JTabbedPane jTab;
 	final Map<Component, CefBrowser> urlMap = new HashMap<>();
+	final Map<Component, JLabel> tabMap = new HashMap<>();
 	
 	private final JTextField address_;
 	private final CefApp cefApp_;
@@ -130,17 +131,23 @@ class BrowserFrame extends JFrame {
 			public void onTitleChange(CefBrowser browser, String text) {
 				SwingUtilities.invokeLater(() -> {
 					int compIndex = -1;
+					Component tabComp = null;
+					JLabel j;
 					
 					for(Map.Entry<Component, CefBrowser> entry : urlMap.entrySet()) {
 						CefBrowser cb = entry.getValue();
 						
 						if(browser.equals(cb)) {
 							compIndex = jTab.indexOfComponent(entry.getKey());
+							tabComp = entry.getKey();
 							break;
 						}
 					}
 					if(compIndex == -1) return;
 					jTab.setTitleAt(compIndex,text);
+					
+					j = tabMap.get(tabComp);
+					if(j != null) j.setText(text);
 					
 					if(!browser.equals(currentBrowser())) return;
 					BrowserFrame.this.setTitle(text + createTitle());
@@ -233,11 +240,11 @@ class BrowserFrame extends JFrame {
 		});
 		
 		newTabs.addActionListener(e -> {
-			addTab(BrowzerMain.GOOGLE_URL);
+			addTab(BrowzerMain.GOOGLE_URL, true);
 		});
 		
 		closeTabs.addActionListener(e -> {
-			closeTab();
+			closeCurrentTab();
 		});
 		
 		versionInfo.addActionListener(e -> {
@@ -258,7 +265,7 @@ class BrowserFrame extends JFrame {
 			statusBar.setText(" ");
 		});
 		
-		addTab(startURL);
+		addTab(startURL, false);
 		
 		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
 		menulist = new JMenuBar();
@@ -356,9 +363,12 @@ class BrowserFrame extends JFrame {
 		return encodeURL;
 	}
 	
-	private void addTab(String url) {
+	private void addTab(String url, boolean isNewTab) {
 		final CefBrowser browser;
 		final Component browserUI;
+		final JLabel closeHeader;
+		final JButton closeButton;
+		final JPanel tabPanel;
 		
 		boolean useOSR = false;
 		boolean isTransparent = false;
@@ -369,20 +379,47 @@ class BrowserFrame extends JFrame {
 		urlMap.put(browserUI, browser);
 		
 		jTab.add("新しいタブ", browserUI);
+		
+		tabPanel = new JPanel(new BorderLayout());
+		
+		closeHeader = new JLabel();
+		tabMap.put(browserUI, closeHeader);
+		if(isNewTab) {
+			closeHeader.setText("新しいタブ");
+		}else {
+			closeHeader.setText("読み込み中...");
+		}
+
+		closeButton = new JButton("×");
+		
+		tabPanel.add(closeHeader, BorderLayout.CENTER);
+		tabPanel.add(closeButton, BorderLayout.EAST);
+		
+		jTab.setTabComponentAt(jTab.indexOfComponent(browserUI), tabPanel);
 		jTab.setSelectedComponent(browserUI);
+		
+		closeButton.addActionListener(e -> {
+			closeTab(browserUI);
+		});
 	}
 	
-	private void closeTab() {
+	private void closeTab(Component c) {
 		CefBrowser cb;
-		Component c;
 		
-		c = jTab.getSelectedComponent();
 		cb = urlMap.get(c);
 		
 		if(c == null || cb == null) return;
 		jTab.remove(c);
 		urlMap.remove(c);
+		tabMap.remove(c);
 		cb.close(true);
+		
+		SwingUtilities.invokeLater(() -> {
+			CefBrowser cefb = currentBrowser();
+			
+			if(cefb == null) return;
+			cefb.setFocus(true);
+		});
 		
 		if(urlMap.isEmpty()) {
 			exitApp();
@@ -395,5 +432,9 @@ class BrowserFrame extends JFrame {
 	
 	private String createTitle() {
 		return " - Lathyrus Browser";
+	}
+	
+	private void closeCurrentTab() {
+		closeTab(jTab.getSelectedComponent());
 	}
 }
