@@ -14,15 +14,16 @@ import javax.swing.JPopupMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
-import javax.swing.event.ChangeListener;
+import javax.swing.KeyStroke;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.InputEvent;
 
 import java.awt.event.*;
 import java.awt.*;
 import java.io.*;
-import java.util.stream.Stream;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -36,7 +37,11 @@ import org.cef.browser.CefFrame;
 import org.cef.browser.CefMessageRouter;
 import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefFocusHandlerAdapter;
+import org.cef.handler.CefKeyboardHandler.CefKeyEvent;
 import org.cef.handler.CefLoadHandlerAdapter;
+import org.cef.misc.BoolRef;
+import org.cef.handler.CefLifeSpanHandlerAdapter;
+import org.cef.handler.CefKeyboardHandlerAdapter;
 
 public class BrowzerMain {
 	static final String GOOGLE_URL = "https://www.google.com/";
@@ -69,6 +74,7 @@ class BrowserFrame extends JFrame {
 	private final JButton back = new JButton("←");
 	private final JButton forward = new JButton("→");
 	private final JButton reload = new JButton("reload");
+	private final JButton openTabs = new JButton("+");
 	
 	private final JLabel statusBar = new JLabel();
 	
@@ -176,6 +182,18 @@ class BrowserFrame extends JFrame {
 			}
 		});
 		
+		client_.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
+			@Override
+			public boolean onBeforePopup(CefBrowser browser, CefFrame frame,
+					String targetUrl, String targetFrame) {
+				SwingUtilities.invokeLater(() -> {
+					addTab(targetUrl, false);
+					
+				});
+				return true;
+			}
+		});
+		
 		client_.addFocusHandler(new CefFocusHandlerAdapter() {
 			@Override
 			public void onGotFocus(CefBrowser browser) {
@@ -247,6 +265,10 @@ class BrowserFrame extends JFrame {
 			closeCurrentTab();
 		});
 		
+		openTabs.addActionListener(e -> {
+			openNewTab();
+		});
+		
 		versionInfo.addActionListener(e -> {
 			JOptionPane.showMessageDialog(BrowserFrame.this, "VERSION: DEMO", "バージョン情報",
 					JOptionPane.INFORMATION_MESSAGE);
@@ -286,7 +308,9 @@ class BrowserFrame extends JFrame {
 		this.setJMenuBar(menulist);
 		
 		fileMenu.add(newTabs);
+		newTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
 		fileMenu.add(closeTabs);
+		closeTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
 		fileMenu.addSeparator();
 		fileMenu.add(exitMenu);
 		viewMenu.add(reloadMenu);
@@ -306,6 +330,7 @@ class BrowserFrame extends JFrame {
 		toolpanel.add(back);
 		toolpanel.add(forward);
 		toolpanel.add(reload);
+		toolpanel.add(openTabs);
 		
 		gather.add(toolpanel, BorderLayout.WEST);
 		gather.add(address_, BorderLayout.CENTER);
@@ -424,6 +449,10 @@ class BrowserFrame extends JFrame {
 		if(urlMap.isEmpty()) {
 			exitApp();
 		}
+	}
+	
+	private void openNewTab() {
+		addTab(BrowzerMain.GOOGLE_URL, true);
 	}
 	
 	private CefBrowser currentBrowser() {
