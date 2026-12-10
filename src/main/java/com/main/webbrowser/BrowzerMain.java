@@ -1,7 +1,9 @@
 package com.main.webbrowser;
 
 import java.util.Map;
+import java.util.List;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JButton;
@@ -62,6 +64,7 @@ class BrowserFrame extends JFrame {
 	private final JPanel toolpanel;
 	private final JPanel gather;
 	private final JPanel statusbarpanel;
+	private final JPanel subPanel;
 	
 	private final JMenuBar menulist;
 	
@@ -75,12 +78,14 @@ class BrowserFrame extends JFrame {
 	private final JButton forward = new JButton("→");
 	private final JButton reload = new JButton("reload");
 	private final JButton openTabs = new JButton("+");
+	private final JButton bookmarkButton = new JButton("☆");
 	
 	private final JLabel statusBar = new JLabel();
 	
-	private final JTabbedPane jTab;
-	final Map<Component, CefBrowser> urlMap = new HashMap<>();
-	final Map<Component, JLabel> tabMap = new HashMap<>();
+	private final JTabbedPane jTab = new JTabbedPane();
+	private final Map<Component, CefBrowser> urlMap = new HashMap<>();
+	private final Map<Component, JLabel> tabMap = new HashMap<>();
+	private final BookmarkStore bookmarkStore = new BookmarkStore();
 	
 	private final JTextField address_;
 	private final CefApp cefApp_;
@@ -274,7 +279,16 @@ class BrowserFrame extends JFrame {
 					JOptionPane.INFORMATION_MESSAGE);
 		});
 		
-		jTab = new JTabbedPane();
+		bookmarkButton.addActionListener(e -> {
+			if(bookmarkStore.addBookmark(jTab.getTitleAt(jTab.getSelectedIndex()), currentBrowser().getURL())) {
+				if(currentBrowser().getURL() == null) return;
+				JOptionPane.showMessageDialog(BrowserFrame.this, "ブックマークに追加されました！");
+			}else {
+				JOptionPane.showMessageDialog(BrowserFrame.this, "同じURLはブックマークに追加できません");
+			}
+			
+		});
+		
 		jTab.addChangeListener(e -> {
 			CefBrowser cb = currentBrowser();
 			
@@ -322,18 +336,23 @@ class BrowserFrame extends JFrame {
 		toolpanel = new JPanel();
 		gather = new JPanel();
 		statusbarpanel = new JPanel();
+		subPanel = new JPanel();
 		
 		panel.setLayout(new BorderLayout());
 		gather.setLayout(new BorderLayout());
 		statusbarpanel.setLayout(new BorderLayout());
+		subPanel.setLayout(new BorderLayout());
 		
 		toolpanel.add(back);
 		toolpanel.add(forward);
 		toolpanel.add(reload);
 		toolpanel.add(openTabs);
 		
+		subPanel.add(bookmarkButton);
+		
 		gather.add(toolpanel, BorderLayout.WEST);
 		gather.add(address_, BorderLayout.CENTER);
+		gather.add(subPanel, BorderLayout.EAST);
 		
 		statusbarpanel.add(statusBar);
 		
