@@ -53,6 +53,7 @@ public class BrowzerMain {
 						CefInitializationException, IOException, InterruptedException {
 		boolean useOsr = false;
 		BrowserFrame frame = new BrowserFrame(GOOGLE_URL, useOsr, false, args);
+		System.getProperty("user.home");
 	}
 }
 
@@ -81,6 +82,8 @@ class BrowserFrame extends JFrame {
 	private final JButton bookmarkButton = new JButton("☆");
 	
 	private final JLabel statusBar = new JLabel();
+	
+	private final JMenu favoriteMenu = new JMenu("お気に入り(A)");
 	
 	private final JTabbedPane jTab = new JTabbedPane();
 	private final Map<Component, CefBrowser> urlMap = new HashMap<>();
@@ -280,9 +283,11 @@ class BrowserFrame extends JFrame {
 		});
 		
 		bookmarkButton.addActionListener(e -> {
-			if(bookmarkStore.addBookmark(jTab.getTitleAt(jTab.getSelectedIndex()), currentBrowser().getURL())) {
-				if(currentBrowser().getURL() == null) return;
+			String currentURL = currentBrowser().getURL();
+			if(currentURL == null || currentURL.isEmpty()) return;
+			if(bookmarkStore.addBookmark(jTab.getTitleAt(jTab.getSelectedIndex()), currentURL)) {
 				JOptionPane.showMessageDialog(BrowserFrame.this, "ブックマークに追加されました！");
+				refreshFavoriteMenu();
 			}else {
 				JOptionPane.showMessageDialog(BrowserFrame.this, "同じURLはブックマークに追加できません");
 			}
@@ -308,7 +313,6 @@ class BrowserFrame extends JFrame {
 		JMenu fileMenu = new JMenu("ファイル(F)");
 		JMenu editMenu = new JMenu("編集(E)");
 		JMenu viewMenu = new JMenu("表示(V)");
-		JMenu favoriteMenu = new JMenu("お気に入り(A)");
 		JMenu toolsMenu = new JMenu("ツール(T)");
 		JMenu helpMenu = new JMenu("ヘルプ(H)");
 		
@@ -318,6 +322,8 @@ class BrowserFrame extends JFrame {
 		menulist.add(favoriteMenu);
 		menulist.add(toolsMenu);
 		menulist.add(helpMenu);
+		
+		refreshFavoriteMenu();
 		
 		this.setJMenuBar(menulist);
 		
@@ -484,5 +490,24 @@ class BrowserFrame extends JFrame {
 	
 	private void closeCurrentTab() {
 		closeTab(jTab.getSelectedComponent());
+	}
+	
+	private void refreshFavoriteMenu() {
+		favoriteMenu.removeAll();
+		
+		for(Bookmark b : bookmarkStore.getAll()) {
+			JMenuItem item;
+			String title = b.title();
+			if(title == null || title.isBlank()) {
+				item = new JMenuItem(b.url());
+			}else {
+				item = new JMenuItem(title);
+			}
+			
+			item.addActionListener(e -> {
+				currentBrowser().loadURL(b.url());
+			});
+			favoriteMenu.add(item);
+		}
 	}
 }
