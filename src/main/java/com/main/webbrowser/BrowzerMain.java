@@ -138,6 +138,7 @@ class BrowserFrame extends JFrame {
 				SwingUtilities.invokeLater(() -> {
 					if(!browser.equals(currentBrowser())) return;
 					address_.setText(url);
+					updateBookmarkButton(url);
 				});
 			}
 			
@@ -285,20 +286,23 @@ class BrowserFrame extends JFrame {
 		bookmarkButton.addActionListener(e -> {
 			String currentURL = currentBrowser().getURL();
 			if(currentURL == null || currentURL.isEmpty()) return;
-			if(bookmarkStore.addBookmark(jTab.getTitleAt(jTab.getSelectedIndex()), currentURL)) {
-				JOptionPane.showMessageDialog(BrowserFrame.this, "ブックマークに追加されました！");
-				refreshFavoriteMenu();
+			if(bookmarkStore.isBookmarked(currentURL)) {
+				bookmarkStore.removeBookmark(currentURL);
 			}else {
-				JOptionPane.showMessageDialog(BrowserFrame.this, "同じURLはブックマークに追加できません");
+				bookmarkStore.addBookmark(jTab.getTitleAt(jTab.getSelectedIndex()), currentURL);
 			}
 			
+			refreshFavoriteMenu();
+			updateBookmarkButton(currentURL);
 		});
 		
 		jTab.addChangeListener(e -> {
 			CefBrowser cb = currentBrowser();
 			
 			if(cb == null) return;
-			address_.setText(cb.getURL());
+			String url = cb.getURL();
+			updateBookmarkButton(url);
+			address_.setText(url);
 			back.setEnabled(cb.canGoBack());
 			forward.setEnabled(cb.canGoForward());
 			
@@ -508,6 +512,15 @@ class BrowserFrame extends JFrame {
 				currentBrowser().loadURL(b.url());
 			});
 			favoriteMenu.add(item);
+		}
+	}
+	
+	private void updateBookmarkButton(String url) {
+			
+		if(url != null && bookmarkStore.isBookmarked(url)) {
+			bookmarkButton.setText("★");
+		}else {
+			bookmarkButton.setText("☆");
 		}
 	}
 }

@@ -72,4 +72,22 @@ public class BookmarkStore {
 			bookmarks.put(url, new Bookmark(title, url));
 		}
 	}
+	
+	public boolean removeBookmark(String url) {
+		boolean isRemove = false;
+		try {
+			if(bookmarks.remove(url) != null) {
+				isRemove = true;
+				save();
+			}
+		}catch(IOException e) {
+			e.printStackTrace();
+		}
+		
+		return isRemove;
+	}
+	
+	public boolean isBookmarked(String url) {
+		return bookmarks.containsKey(url);
+	}
 }
