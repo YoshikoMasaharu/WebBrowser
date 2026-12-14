@@ -74,6 +74,7 @@ class BrowserFrame extends JFrame {
 	private final JMenuItem closeTabs = new JMenuItem("タブを閉じる");
 	private final JMenuItem reloadMenu = new JMenuItem("更新");
 	private final JMenuItem versionInfo = new JMenuItem("バージョン情報");
+	private final JMenuItem bookmarkDispose = new JMenuItem("お気に入りの整理");
 	
 	private final JButton back = new JButton("←");
 	private final JButton forward = new JButton("→");
@@ -267,7 +268,7 @@ class BrowserFrame extends JFrame {
 		});
 		
 		newTabs.addActionListener(e -> {
-			addTab(BrowzerMain.GOOGLE_URL, true);
+			openNewTab();
 		});
 		
 		closeTabs.addActionListener(e -> {
@@ -276,6 +277,11 @@ class BrowserFrame extends JFrame {
 		
 		openTabs.addActionListener(e -> {
 			openNewTab();
+		});
+		
+		bookmarkDispose.addActionListener(e -> {
+			new BookmarkDialog(BrowserFrame.this, bookmarkStore,
+					() -> { refreshFavoriteMenu();} ).setVisible(true);
 		});
 		
 		versionInfo.addActionListener(e -> {
@@ -498,6 +504,8 @@ class BrowserFrame extends JFrame {
 	
 	private void refreshFavoriteMenu() {
 		favoriteMenu.removeAll();
+		favoriteMenu.add(bookmarkDispose);
+		favoriteMenu.addSeparator();
 		
 		for(Bookmark b : bookmarkStore.getAll()) {
 			JMenuItem item;
