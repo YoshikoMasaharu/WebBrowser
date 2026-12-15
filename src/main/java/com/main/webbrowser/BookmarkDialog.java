@@ -3,10 +3,19 @@ package com.main.webbrowser;
 import javax.swing.JDialog;
 import java.io.Serial;
 import java.util.List;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
 import javax.swing.JList;
 import javax.swing.DefaultListModel;
 import javax.swing.JScrollPane;
-import java.awt.BorderLayout;
+import javax.swing.JLabel;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import javax.swing.JButton;
 
 public class BookmarkDialog extends JDialog {
 	@Serial
@@ -14,16 +23,83 @@ public class BookmarkDialog extends JDialog {
 	
 	public BookmarkDialog(BrowserFrame owner, BookmarkStore bookmarkStore, Runnable refreshFavoriteMenu) {
 		super(owner, "お気に入りの整理", true);
-		this.setSize(400, 300);
+		this.setSize(500, 350);
 		this.setLocationRelativeTo(owner);
 		
+		JPanel compPanel1 = new JPanel(new BorderLayout());
+		JPanel compPanel2 = new JPanel(new BorderLayout());
+		JPanel compPanel3 = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		JPanel buttonComp = new JPanel(new GridLayout(2, 2));
+		JButton folderButton = new JButton("フォルダの作成(C)");
+		JButton renameButton = new JButton("名前の変更(R)");
+		JButton moveButton = new JButton("フォルダへ移動(M)");
+		JButton deleteButton = new JButton("削除(D)");
+		JButton exitButton = new JButton("閉じる(L)");
+		JTextArea informationArea = new JTextArea();
+		JTextArea explainArea = new JTextArea();
+		
+		exitButton.addActionListener(e -> {
+			dispose();
+		});
+		
+		explainArea.setEditable(false);
+		explainArea.setLineWrap(true);
+		explainArea.setWrapStyleWord(true);
+		explainArea.setOpaque(false);
+		explainArea.setText("ブックマークから削除するには、[削除]ボタンをクリックしてください。");
+		
+		informationArea.setEditable(false);
+		informationArea.setBorder(BorderFactory.createLoweredBevelBorder());
+		informationArea.setText("テストメッセージ");
+		
+		buttonComp.add(folderButton);
+		buttonComp.add(renameButton);
+		buttonComp.add(moveButton);
+		buttonComp.add(deleteButton);
+		
+		compPanel1.add(compPanel2, BorderLayout.NORTH);
+		compPanel1.add(informationArea, BorderLayout.CENTER);
+		
+		compPanel2.add(explainArea, BorderLayout.NORTH);
+		compPanel2.add(buttonComp, BorderLayout.CENTER);
+		
+		compPanel3.add(exitButton);
+		
+		this.add(compPanel1, BorderLayout.WEST);
+		this.add(compPanel3, BorderLayout.SOUTH);
+		
 		DefaultListModel<Bookmark> model = new DefaultListModel<>();
-		List<Bookmark> blist = bookmarkStore.getAll();
+		List<Bookmark> blist = bookmarkStore.getAll(); 
 		
 		for(Bookmark b : blist) {
 			model.addElement(b);
 		}
 		
-		this.add(new JScrollPane(new JList<>(model)), BorderLayout.CENTER);
+		DefaultListCellRenderer dlcr = new DefaultListCellRenderer() {
+			@Override
+			public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+																	boolean isSelected, boolean cellHasFocus) {
+				Component comp = super
+						.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+				
+				Bookmark b = (Bookmark)value;
+				String title;
+				
+				if(b.title() == null || b.title().isBlank()) {
+					title = b.url();
+				}else {
+					title = b.title();
+				}
+				
+				JLabel jLabelComp = (JLabel) comp;
+				jLabelComp.setText(title);
+				
+				return jLabelComp;
+			}
+		};
+		
+		JList<Bookmark> jList = new JList<>(model);
+		jList.setCellRenderer(dlcr);
+		this.add(new JScrollPane(jList), BorderLayout.CENTER);
 	}
 }
