@@ -5,6 +5,7 @@ import java.io.Serial;
 import java.util.List;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
@@ -30,17 +31,19 @@ public class BookmarkDialog extends JDialog {
 		JPanel compPanel2 = new JPanel(new BorderLayout());
 		JPanel compPanel3 = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 		JPanel buttonComp = new JPanel(new GridLayout(2, 2));
+		JPanel informationPanel = new JPanel(new BorderLayout());
 		JButton folderButton = new JButton("フォルダの作成(C)");
 		JButton renameButton = new JButton("名前の変更(R)");
 		JButton moveButton = new JButton("フォルダへ移動(M)");
 		JButton deleteButton = new JButton("削除(D)");
 		JButton exitButton = new JButton("閉じる(L)");
-		JTextArea informationArea = new JTextArea();
+		JTextArea titleArea = new JTextArea();
+		JTextArea urlArea = new JTextArea();
 		JTextArea explainArea = new JTextArea();
 		
-		exitButton.addActionListener(e -> {
-			dispose();
-		});
+		folderButton.setEnabled(false);
+		renameButton.setEnabled(false);
+		moveButton.setEnabled(false);
 		
 		explainArea.setEditable(false);
 		explainArea.setLineWrap(true);
@@ -48,9 +51,13 @@ public class BookmarkDialog extends JDialog {
 		explainArea.setOpaque(false);
 		explainArea.setText("ブックマークから削除するには、[削除]ボタンをクリックしてください。");
 		
-		informationArea.setEditable(false);
-		informationArea.setBorder(BorderFactory.createLoweredBevelBorder());
-		informationArea.setText("テストメッセージ");
+		titleArea.setEditable(false);
+		Font titleFont = titleArea.getFont();
+		titleArea.setFont(titleFont.deriveFont(Font.BOLD));
+		urlArea.setEditable(false);
+		titleArea.setBorder(BorderFactory.createLoweredBevelBorder());
+		informationPanel.add(titleArea, BorderLayout.NORTH);
+		informationPanel.add(urlArea);
 		
 		buttonComp.add(folderButton);
 		buttonComp.add(renameButton);
@@ -58,12 +65,16 @@ public class BookmarkDialog extends JDialog {
 		buttonComp.add(deleteButton);
 		
 		compPanel1.add(compPanel2, BorderLayout.NORTH);
-		compPanel1.add(informationArea, BorderLayout.CENTER);
+		compPanel1.add(informationPanel, BorderLayout.CENTER);
 		
 		compPanel2.add(explainArea, BorderLayout.NORTH);
 		compPanel2.add(buttonComp, BorderLayout.CENTER);
 		
 		compPanel3.add(exitButton);
+		
+		exitButton.addActionListener(e -> {
+			dispose();
+		});
 		
 		this.add(compPanel1, BorderLayout.WEST);
 		this.add(compPanel3, BorderLayout.SOUTH);
@@ -101,5 +112,32 @@ public class BookmarkDialog extends JDialog {
 		JList<Bookmark> jList = new JList<>(model);
 		jList.setCellRenderer(dlcr);
 		this.add(new JScrollPane(jList), BorderLayout.CENTER);
+		
+		deleteButton.addActionListener(e -> {
+			for(Bookmark b : jList.getSelectedValuesList()) {
+				bookmarkStore.removeBookmark(b.url());
+				model.removeElement(b);
+			}
+			
+			refreshFavoriteMenu.run();
+		});
+		
+		jList.addListSelectionListener(e -> {
+			if(e.getValueIsAdjusting()) return;
+			Bookmark currentSite = jList.getSelectedValue();
+			if(currentSite == null) {
+				titleArea.setText("");
+				urlArea.setText("");
+				return;
+			}
+			if(currentSite.title() == null) {
+				titleArea.setText(currentSite.url());
+				urlArea.setText(currentSite.url());
+				return;
+			}
+			
+			titleArea.setText(currentSite.title());
+			urlArea.setText(currentSite.url());
+		});
 	}
 }

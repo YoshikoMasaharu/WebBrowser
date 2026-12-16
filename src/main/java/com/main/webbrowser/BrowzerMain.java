@@ -281,7 +281,8 @@ class BrowserFrame extends JFrame {
 		
 		bookmarkDispose.addActionListener(e -> {
 			new BookmarkDialog(BrowserFrame.this, bookmarkStore,
-					() -> { refreshFavoriteMenu();} ).setVisible(true);
+					() -> { refreshFavoriteMenu(); updateBookmarkButton(currentBrowser().getURL()); })
+																						.setVisible(true);
 		});
 		
 		versionInfo.addActionListener(e -> {
