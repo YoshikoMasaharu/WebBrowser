@@ -115,7 +115,7 @@ public class BrowserFrame extends JFrame {
 		address_.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				String url = toURL(address_.getText());
+				String url = UrlUtil.toURL(address_.getText());
 				
 				if(url == null) {
 					return;
@@ -387,35 +387,6 @@ public class BrowserFrame extends JFrame {
 		dispose();
 	}
 	
-	private String toURL(String url) {
-		String googleUrl = "https://www.google.com/search?q=";
-		String str = url.trim();
-		String adjust;
-		
-		if(str.isEmpty()) {
-			return null;
-		}else if(str.contains(" ")) {
-			adjust = googleUrl + urlEncoder(str);
-		}else if(str.startsWith("https://") || str.startsWith("http://")) {
-			adjust = str;
-		}else if(str.contains(".") || str.startsWith("localhost")) {
-			if(str.startsWith("localhost")) {
-				adjust = "http://" + str;
-			}else {
-				adjust = "https://" + str;
-			}
-		}else {
-			adjust = googleUrl + urlEncoder(str);
-		}
-		
-		return adjust;
-	}
-	
-	private String urlEncoder(String url) {
-		String encodeURL = URLEncoder.encode(url, StandardCharsets.UTF_8);
-		return encodeURL;
-	}
-	
 	private void addTab(String url, boolean isNewTab) {
 		final CefBrowser browser;
 		final Component browserUI;
@@ -480,7 +451,7 @@ public class BrowserFrame extends JFrame {
 	}
 	
 	private void openNewTab() {
-		addTab(BrowserMain.GOOGLE_URL, true);
+		addTab(UrlUtil.GOOGLE_URL, true);
 	}
 	
 	private CefBrowser currentBrowser() {

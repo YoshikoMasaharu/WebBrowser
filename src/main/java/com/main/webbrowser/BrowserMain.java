@@ -13,13 +13,11 @@ import org.cef.misc.BoolRef;
 import org.cef.handler.CefKeyboardHandlerAdapter;
 
 public class BrowserMain {
-	static final String GOOGLE_URL = "https://www.google.com/";
-	static final String YOUTUBE_URL = "https://www.youtube.com/";
 
 	public static void main(String[] args) throws UnsupportedPlatformException,
 						CefInitializationException, IOException, InterruptedException {
 		boolean useOsr = false;
-		BrowserFrame frame = new BrowserFrame(GOOGLE_URL, useOsr, false, args);
+		BrowserFrame frame = new BrowserFrame(UrlUtil.GOOGLE_URL, useOsr, false, args);
 		System.getProperty("user.home");
 	}
 }
