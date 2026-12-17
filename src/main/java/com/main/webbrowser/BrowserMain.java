@@ -18,6 +18,5 @@ public class BrowserMain {
 						CefInitializationException, IOException, InterruptedException {
 		boolean useOsr = false;
 		BrowserFrame frame = new BrowserFrame(UrlUtil.GOOGLE_URL, useOsr, false, args);
-		System.getProperty("user.home");
 	}
 }

@@ -8,7 +8,7 @@ public final class UrlUtil {
 	public static final String GOOGLE_URL = "https://www.google.com/";
 	private static final String SEARCH_URL = "https://www.google.com/search?q=";
 	
-	private UrlUtil () {}
+	private UrlUtil() {}
 	
 	// URLを適切な形に変換
 	// でたらめなワードをアドレスバーに入力するとGoogle検索される

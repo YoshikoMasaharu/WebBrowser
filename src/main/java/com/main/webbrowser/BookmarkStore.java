@@ -10,8 +10,8 @@ import java.nio.file.Files;
 
 public class BookmarkStore {
 	private final Map<String, Bookmark> bookmarks = new LinkedHashMap<>();
-	private final Path homepath = Path.of(System.getProperty("user.home"), "lathyrus-browser");
-	private final Path bookmarkKeepFile = homepath.resolve("bookmarks.txt");
+	private final Path homepath = Path.of(System.getProperty("user.home"), Constants.BOOKMARK_SAVE_DIRECTORY);
+	private final Path bookmarkKeepFile = homepath.resolve(Constants.BOOKMARK_SAVE_FILE);
 	
 	public BookmarkStore() {
 		try {

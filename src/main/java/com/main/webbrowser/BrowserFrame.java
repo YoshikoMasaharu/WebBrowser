@@ -377,7 +377,7 @@ public class BrowserFrame extends JFrame {
 		});
 		
 		this.add(panel, BorderLayout.CENTER);
-		this.setSize(800, 600);
+		this.setSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		setVisible(true);
 	}
@@ -459,7 +459,7 @@ public class BrowserFrame extends JFrame {
 	}
 	
 	private String createTitle() {
-		return " - Lathyrus Browser";
+		return " - " + Constants.APP_NAME;
 	}
 	
 	private void closeCurrentTab() {

@@ -24,7 +24,7 @@ public class BookmarkDialog extends JDialog {
 	
 	public BookmarkDialog(BrowserFrame owner, BookmarkStore bookmarkStore, Runnable refreshFavoriteMenu) {
 		super(owner, "お気に入りの整理", true);
-		this.setSize(500, 350);
+		this.setSize(Constants.DIALOG_WIDTH, Constants.DIALOG_HEIGHT);
 		this.setLocationRelativeTo(owner);
 		
 		JPanel compPanel1 = new JPanel(new BorderLayout());
