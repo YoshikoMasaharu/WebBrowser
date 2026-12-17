@@ -1,63 +1,55 @@
 package com.main.webbrowser;
 
-import java.util.Map;
-import java.util.List;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
-import javax.swing.JMenuBar;
-import javax.swing.JMenu;
-import javax.swing.JPopupMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JTabbedPane;
-import javax.swing.KeyStroke;
-
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
-
-import java.awt.event.*;
-import java.awt.*;
-import java.io.*;
-
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.io.Serial;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
-import me.friwi.jcefmaven.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+
 import org.cef.CefApp;
-import org.cef.CefApp.CefAppState;
 import org.cef.CefClient;
+import org.cef.CefApp.CefAppState;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.browser.CefMessageRouter;
 import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefFocusHandlerAdapter;
-import org.cef.handler.CefKeyboardHandler.CefKeyEvent;
-import org.cef.handler.CefLoadHandlerAdapter;
-import org.cef.misc.BoolRef;
 import org.cef.handler.CefLifeSpanHandlerAdapter;
-import org.cef.handler.CefKeyboardHandlerAdapter;
+import org.cef.handler.CefLoadHandlerAdapter;
 
-public class BrowzerMain {
-	static final String GOOGLE_URL = "https://www.google.com/";
-	static final String YOUTUBE_URL = "https://www.youtube.com/";
+import me.friwi.jcefmaven.CefAppBuilder;
+import me.friwi.jcefmaven.CefInitializationException;
+import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
+import me.friwi.jcefmaven.UnsupportedPlatformException;
 
-	public static void main(String[] args) throws UnsupportedPlatformException,
-						CefInitializationException, IOException, InterruptedException {
-		boolean useOsr = false;
-		BrowserFrame frame = new BrowserFrame(GOOGLE_URL, useOsr, false, args);
-		System.getProperty("user.home");
-	}
-}
-
-class BrowserFrame extends JFrame {
+public class BrowserFrame extends JFrame {
 	@Serial
 	static final long serialVersionUID = 1L;
 	
@@ -488,7 +480,7 @@ class BrowserFrame extends JFrame {
 	}
 	
 	private void openNewTab() {
-		addTab(BrowzerMain.GOOGLE_URL, true);
+		addTab(BrowserMain.GOOGLE_URL, true);
 	}
 	
 	private CefBrowser currentBrowser() {
