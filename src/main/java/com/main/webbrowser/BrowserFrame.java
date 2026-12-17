@@ -79,8 +79,9 @@ public class BrowserFrame extends JFrame {
 	private final JMenu favoriteMenu = new JMenu("お気に入り(A)");
 	
 	private final JTabbedPane jTab = new JTabbedPane();
-	private final Map<Component, CefBrowser> urlMap = new HashMap<>();
-	private final Map<Component, JLabel> tabMap = new HashMap<>();
+	//private final Map<Component, CefBrowser> urlMap = new HashMap<>();
+	//private final Map<Component, JLabel> tabMap = new HashMap<>();
+	private final Map<Component, BrowserTab> urls = new HashMap<>();
 	private final BookmarkStore bookmarkStore = new BookmarkStore();
 	
 	private final JTextField address_;
@@ -139,23 +140,21 @@ public class BrowserFrame extends JFrame {
 			public void onTitleChange(CefBrowser browser, String text) {
 				SwingUtilities.invokeLater(() -> {
 					int compIndex = -1;
-					Component tabComp = null;
-					JLabel j;
+					BrowserTab bt = null;
 					
-					for(Map.Entry<Component, CefBrowser> entry : urlMap.entrySet()) {
-						CefBrowser cb = entry.getValue();
+					for(Map.Entry<Component, BrowserTab> entry : urls.entrySet()) {
+						CefBrowser cb = entry.getValue().browser();
 						
 						if(browser.equals(cb)) {
 							compIndex = jTab.indexOfComponent(entry.getKey());
-							tabComp = entry.getKey();
+							bt = entry.getValue();
 							break;
 						}
 					}
 					if(compIndex == -1) return;
 					jTab.setTitleAt(compIndex,text);
 					
-					j = tabMap.get(tabComp);
-					if(j != null) j.setText(text);
+					if(bt.titleLabel() != null) bt.titleLabel().setText(text);
 					
 					if(!browser.equals(currentBrowser())) return;
 					BrowserFrame.this.setTitle(text + createTitle());
@@ -400,19 +399,20 @@ public class BrowserFrame extends JFrame {
 		browser = client_.createBrowser(url, useOSR, isTransparent);
 		browserUI = browser.getUIComponent();
 		
-		urlMap.put(browserUI, browser);
-		
-		jTab.add("新しいタブ", browserUI);
-		
 		tabPanel = new JPanel(new BorderLayout());
 		
 		closeHeader = new JLabel();
-		tabMap.put(browserUI, closeHeader);
+		
 		if(isNewTab) {
 			closeHeader.setText("新しいタブ");
 		}else {
 			closeHeader.setText("読み込み中...");
 		}
+		
+		final BrowserTab bt = new BrowserTab(browser, browserUI, closeHeader);
+		urls.put(browserUI, bt);
+		
+		jTab.add("新しいタブ", browserUI);
 
 		closeButton = new JButton("×");
 		
@@ -428,15 +428,12 @@ public class BrowserFrame extends JFrame {
 	}
 	
 	private void closeTab(Component c) {
-		CefBrowser cb;
+		final BrowserTab bt = urls.get(c);
 		
-		cb = urlMap.get(c);
-		
-		if(c == null || cb == null) return;
+		if(c == null || bt == null) return;
 		jTab.remove(c);
-		urlMap.remove(c);
-		tabMap.remove(c);
-		cb.close(true);
+		urls.remove(c);
+		bt.browser().close(true);
 		
 		SwingUtilities.invokeLater(() -> {
 			CefBrowser cefb = currentBrowser();
@@ -445,7 +442,7 @@ public class BrowserFrame extends JFrame {
 			cefb.setFocus(true);
 		});
 		
-		if(urlMap.isEmpty()) {
+		if(urls.isEmpty()) {
 			exitApp();
 		}
 	}
@@ -455,7 +452,13 @@ public class BrowserFrame extends JFrame {
 	}
 	
 	private CefBrowser currentBrowser() {
-		return urlMap.get(jTab.getSelectedComponent());
+		final BrowserTab bt = urls.get(jTab.getSelectedComponent());
+		
+		if(bt == null) {
+			return null;
+		}else {
+			return bt.browser();
+		}
 	}
 	
 	private String createTitle() {
