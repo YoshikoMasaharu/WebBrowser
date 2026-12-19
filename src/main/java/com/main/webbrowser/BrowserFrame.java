@@ -14,8 +14,6 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.Serial;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -154,7 +152,7 @@ public class BrowserFrame extends JFrame {
 					if(compIndex == -1) return;
 					jTab.setTitleAt(compIndex,text);
 					
-					if(bt.titleLabel() != null) bt.titleLabel().setText(text);
+					if(bt.header() != null) bt.header().setTitle(text);
 					
 					if(!browser.equals(currentBrowser())) return;
 					BrowserFrame.this.setTitle(text + createTitle());
@@ -389,9 +387,6 @@ public class BrowserFrame extends JFrame {
 	private void addTab(String url, boolean isNewTab) {
 		final CefBrowser browser;
 		final Component browserUI;
-		final JLabel closeHeader;
-		final JButton closeButton;
-		final JPanel tabPanel;
 		
 		boolean useOSR = false;
 		boolean isTransparent = false;
@@ -399,32 +394,17 @@ public class BrowserFrame extends JFrame {
 		browser = client_.createBrowser(url, useOSR, isTransparent);
 		browserUI = browser.getUIComponent();
 		
-		tabPanel = new JPanel(new BorderLayout());
+		String title = isNewTab ? "新しいタブ" : "読み込み中...";
 		
-		closeHeader = new JLabel();
+		final TabHeader header = new TabHeader(title, () -> closeTab(browserUI));
 		
-		if(isNewTab) {
-			closeHeader.setText("新しいタブ");
-		}else {
-			closeHeader.setText("読み込み中...");
-		}
-		
-		final BrowserTab bt = new BrowserTab(browser, browserUI, closeHeader);
+		final BrowserTab bt = new BrowserTab(browser, browserUI, header);
 		urls.put(browserUI, bt);
 		
 		jTab.add("新しいタブ", browserUI);
-
-		closeButton = new JButton("×");
 		
-		tabPanel.add(closeHeader, BorderLayout.CENTER);
-		tabPanel.add(closeButton, BorderLayout.EAST);
-		
-		jTab.setTabComponentAt(jTab.indexOfComponent(browserUI), tabPanel);
+		jTab.setTabComponentAt(jTab.indexOfComponent(browserUI), header);
 		jTab.setSelectedComponent(browserUI);
-		
-		closeButton.addActionListener(e -> {
-			closeTab(browserUI);
-		});
 	}
 	
 	private void closeTab(Component c) {

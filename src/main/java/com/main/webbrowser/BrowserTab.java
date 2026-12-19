@@ -4,4 +4,4 @@ import org.cef.browser.CefBrowser;
 import java.awt.Component;
 import javax.swing.JLabel;
 
-public record BrowserTab(CefBrowser browser, Component browserUI, JLabel titleLabel) {}
+public record BrowserTab(CefBrowser browser, Component browserUI, TabHeader header) {}
