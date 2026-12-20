@@ -51,14 +51,6 @@ public class BrowserFrame extends JFrame {
 	@Serial
 	static final long serialVersionUID = 1L;
 	
-	private final JPanel panel;
-	private final JPanel toolpanel;
-	private final JPanel gather;
-	private final JPanel statusbarpanel;
-	private final JPanel subPanel;
-	
-	private final JMenuBar menulist;
-	
 	private final JMenuItem exitMenu = new JMenuItem("終了");
 	private final JMenuItem newTabs = new JMenuItem("新しいタブ");
 	private final JMenuItem closeTabs = new JMenuItem("タブを閉じる");
@@ -77,8 +69,6 @@ public class BrowserFrame extends JFrame {
 	private final JMenu favoriteMenu = new JMenu("お気に入り(A)");
 	
 	private final JTabbedPane jTab = new JTabbedPane();
-	//private final Map<Component, CefBrowser> urlMap = new HashMap<>();
-	//private final Map<Component, JLabel> tabMap = new HashMap<>();
 	private final Map<Component, BrowserTab> urls = new HashMap<>();
 	private final BookmarkStore bookmarkStore = new BookmarkStore();
 	
@@ -111,18 +101,31 @@ public class BrowserFrame extends JFrame {
 		client_.addMessageRouter(msgRouter);
 		
 		address_ = new JTextField(startURL, 100);
-		address_.addActionListener(new ActionListener() {
+		
+		registerClientHandlers();
+		registerAddressBarListener();
+		
+		registerActions();
+		
+		addTab(startURL, false);
+		
+		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
+		this.setJMenuBar(createMenuBar());
+		
+		addWindowListener(new WindowAdapter() {
 			@Override
-			public void actionPerformed(ActionEvent e) {
-				String url = UrlUtil.toURL(address_.getText());
-				
-				if(url == null) {
-					return;
-				}else {
-					currentBrowser().loadURL(url);
-				}
+			public void windowClosing(WindowEvent e) {
+				exitApp();
 			}
 		});
+		
+		this.add(createMainPanel(), BorderLayout.CENTER);
+		this.setSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+		setVisible(true);
+	}
+
+	private void registerClientHandlers() {
 		
 		client_.addDisplayHandler(new CefDisplayHandlerAdapter() {
 			@Override
@@ -171,16 +174,6 @@ public class BrowserFrame extends JFrame {
 			}
 		});
 		
-		address_.addFocusListener(new FocusAdapter() {
-			@Override
-			public void focusGained(FocusEvent e) {
-				if(!browserFocus_) return;
-				browserFocus_ = false;
-				KeyboardFocusManager.getCurrentKeyboardFocusManager().clearGlobalFocusOwner();
-				address_.requestFocus();
-			}
-		});
-		
 		client_.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
 			@Override
 			public boolean onBeforePopup(CefBrowser browser, CefFrame frame,
@@ -215,6 +208,7 @@ public class BrowserFrame extends JFrame {
 					boolean isLoading,
 					boolean canGoBack,
 					boolean canGoForward) {
+				
 				if(!browser.equals(currentBrowser())) {
 					return;
 				}else {
@@ -231,7 +225,34 @@ public class BrowserFrame extends JFrame {
 				}
 			}
 		});
+	}
+
+	private void registerAddressBarListener() {
+		address_.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				String url = UrlUtil.toURL(address_.getText());
+				
+				if(url == null) {
+					return;
+				}else {
+					currentBrowser().loadURL(url);
+				}
+			}
+		});
 		
+		address_.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent e) {
+				if(!browserFocus_) return;
+				browserFocus_ = false;
+				KeyboardFocusManager.getCurrentKeyboardFocusManager().clearGlobalFocusOwner();
+				address_.requestFocus();
+			}
+		});
+	}
+	
+	private void registerActions() {
 		back.addActionListener(e -> {
 			if(currentBrowser().canGoBack()) {
 				currentBrowser().goBack();
@@ -305,78 +326,6 @@ public class BrowserFrame extends JFrame {
 			BrowserFrame.this.setTitle(jTab.getTitleAt(jTab.getSelectedIndex()) + createTitle());
 			statusBar.setText(" ");
 		});
-		
-		addTab(startURL, false);
-		
-		JPopupMenu.setDefaultLightWeightPopupEnabled(false);
-		menulist = new JMenuBar();
-		JMenu fileMenu = new JMenu("ファイル(F)");
-		JMenu editMenu = new JMenu("編集(E)");
-		JMenu viewMenu = new JMenu("表示(V)");
-		JMenu toolsMenu = new JMenu("ツール(T)");
-		JMenu helpMenu = new JMenu("ヘルプ(H)");
-		
-		menulist.add(fileMenu);
-		menulist.add(editMenu);
-		menulist.add(viewMenu);
-		menulist.add(favoriteMenu);
-		menulist.add(toolsMenu);
-		menulist.add(helpMenu);
-		
-		refreshFavoriteMenu();
-		
-		this.setJMenuBar(menulist);
-		
-		fileMenu.add(newTabs);
-		newTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
-		fileMenu.add(closeTabs);
-		closeTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
-		fileMenu.addSeparator();
-		fileMenu.add(exitMenu);
-		viewMenu.add(reloadMenu);
-		helpMenu.add(versionInfo);
-		
-		statusBar.setPreferredSize(new Dimension(0, 20));
-		
-		panel = new JPanel();
-		toolpanel = new JPanel();
-		gather = new JPanel();
-		statusbarpanel = new JPanel();
-		subPanel = new JPanel();
-		
-		panel.setLayout(new BorderLayout());
-		gather.setLayout(new BorderLayout());
-		statusbarpanel.setLayout(new BorderLayout());
-		subPanel.setLayout(new BorderLayout());
-		
-		toolpanel.add(back);
-		toolpanel.add(forward);
-		toolpanel.add(reload);
-		toolpanel.add(openTabs);
-		
-		subPanel.add(bookmarkButton);
-		
-		gather.add(toolpanel, BorderLayout.WEST);
-		gather.add(address_, BorderLayout.CENTER);
-		gather.add(subPanel, BorderLayout.EAST);
-		
-		statusbarpanel.add(statusBar);
-		
-		panel.add(gather, BorderLayout.NORTH);
-		panel.add(jTab, BorderLayout.CENTER);
-		panel.add(statusbarpanel, BorderLayout.SOUTH);
-		
-		addWindowListener(new WindowAdapter() {
-			@Override
-			public void windowClosing(WindowEvent e) {
-				exitApp();
-			}
-		});
-		
-		this.add(panel, BorderLayout.CENTER);
-		this.setSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-		setVisible(true);
 	}
 	
 	private void exitApp() {
@@ -477,5 +426,65 @@ public class BrowserFrame extends JFrame {
 		}else {
 			bookmarkButton.setText("☆");
 		}
+	}
+	
+	// メニューを作るメソッド
+	private JMenuBar createMenuBar() {
+		JMenuBar bar = new JMenuBar();
+		
+		final JMenu fileMenu = new JMenu("ファイル(F)");
+		final JMenu editMenu = new JMenu("編集(E)");
+		final JMenu viewMenu = new JMenu("表示(V)");
+		final JMenu toolMenu = new JMenu("ツール(T)");
+		final JMenu helpMenu = new JMenu("ヘルプ(H)");
+		
+		bar.add(fileMenu);
+		bar.add(editMenu);
+		bar.add(viewMenu);
+		bar.add(favoriteMenu);
+		bar.add(toolMenu);
+		bar.add(helpMenu);
+		
+		fileMenu.add(newTabs);
+		newTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
+		fileMenu.add(closeTabs);
+		closeTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
+		fileMenu.addSeparator();
+		fileMenu.add(exitMenu);
+		viewMenu.add(reloadMenu);
+		helpMenu.add(versionInfo);
+		
+		refreshFavoriteMenu();
+		
+		return bar;
+	}
+	
+	private JPanel createMainPanel() {
+		final JPanel panel = new JPanel(new BorderLayout());
+		final JPanel toolpanel = new JPanel();
+		final JPanel gather = new JPanel(new BorderLayout());
+		final JPanel statusbarpanel = new JPanel(new BorderLayout());
+		final JPanel subPanel = new JPanel(new BorderLayout());
+		
+		statusBar.setPreferredSize(new Dimension(0, 20));
+		
+		toolpanel.add(back);
+		toolpanel.add(forward);
+		toolpanel.add(reload);
+		toolpanel.add(openTabs);
+		
+		subPanel.add(bookmarkButton);
+		
+		gather.add(toolpanel, BorderLayout.WEST);
+		gather.add(address_, BorderLayout.CENTER);
+		gather.add(subPanel, BorderLayout.EAST);
+		
+		statusbarpanel.add(statusBar);
+		
+		panel.add(gather, BorderLayout.NORTH);
+		panel.add(jTab, BorderLayout.CENTER);
+		panel.add(statusbarpanel, BorderLayout.SOUTH);
+		
+		return panel;
 	}
 }
