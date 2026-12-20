@@ -28,7 +28,10 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
+import javax.swing.JToolBar;
+import javax.swing.JSeparator;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import org.cef.CefApp;
@@ -58,10 +61,10 @@ public class BrowserFrame extends JFrame {
 	private final JMenuItem versionInfo = new JMenuItem("バージョン情報");
 	private final JMenuItem bookmarkDispose = new JMenuItem("お気に入りの整理");
 	
-	private final JButton back = new JButton("←");
-	private final JButton forward = new JButton("→");
-	private final JButton reload = new JButton("reload");
-	private final JButton openTabs = new JButton("+");
+	private final JButton back = new JButton("戻る");
+	private final JButton forward = new JButton("進む");
+	private final JButton reload = new JButton("更新");
+	private final JButton openTabs = new JButton("新しいタブ");
 	private final JButton bookmarkButton = new JButton("☆");
 	
 	private final JLabel statusBar = new JLabel();
@@ -119,6 +122,7 @@ public class BrowserFrame extends JFrame {
 			}
 		});
 		
+		this.add(createToolBar(), BorderLayout.NORTH);
 		this.add(createMainPanel(), BorderLayout.CENTER);
 		this.setSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -461,21 +465,14 @@ public class BrowserFrame extends JFrame {
 	
 	private JPanel createMainPanel() {
 		final JPanel panel = new JPanel(new BorderLayout());
-		final JPanel toolpanel = new JPanel();
 		final JPanel gather = new JPanel(new BorderLayout());
 		final JPanel statusbarpanel = new JPanel(new BorderLayout());
 		final JPanel subPanel = new JPanel(new BorderLayout());
 		
 		statusBar.setPreferredSize(new Dimension(0, 20));
 		
-		toolpanel.add(back);
-		toolpanel.add(forward);
-		toolpanel.add(reload);
-		toolpanel.add(openTabs);
-		
 		subPanel.add(bookmarkButton);
 		
-		gather.add(toolpanel, BorderLayout.WEST);
 		gather.add(address_, BorderLayout.CENTER);
 		gather.add(subPanel, BorderLayout.EAST);
 		
@@ -486,5 +483,25 @@ public class BrowserFrame extends JFrame {
 		panel.add(statusbarpanel, BorderLayout.SOUTH);
 		
 		return panel;
+	}
+	
+	private JToolBar createToolBar() {
+		final JToolBar toolBar = new JToolBar();
+		
+		back.setFocusable(false);
+		forward.setFocusable(false);
+		reload.setFocusable(false);
+		openTabs.setFocusable(false);
+		
+		toolBar.add(back);
+		toolBar.add(forward);
+		toolBar.add(new JSeparator(SwingConstants.VERTICAL));
+		toolBar.add(reload);
+		toolBar.add(openTabs);
+		
+		toolBar.setFloatable(false);
+		toolBar.setRollover(true);
+		
+		return toolBar;
 	}
 }
