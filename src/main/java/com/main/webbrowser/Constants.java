@@ -23,5 +23,11 @@ public final class Constants {
 	// ブックマークの整理ダイアログの高さ
 	public static final int DIALOG_HEIGHT = 350;
 	
+	// ボタンなどのフォント
+	public static final String UI_FONT_NAME = "MS PGothic";
+	
+	// フォントサイズ
+	public static final int UI_FONT_SIZE = 12;
+	
 	private Constants() {}
 }
