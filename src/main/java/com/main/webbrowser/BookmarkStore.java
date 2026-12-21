@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
 
+// ブックマークに関するクラス
 public class BookmarkStore {
 	private final Map<String, Bookmark> bookmarks = new LinkedHashMap<>();
 	private final Path homepath = Path.of(System.getProperty("user.home"), Constants.BOOKMARK_SAVE_DIRECTORY);

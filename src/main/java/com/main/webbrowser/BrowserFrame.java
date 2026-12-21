@@ -4,8 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.KeyboardFocusManager;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
@@ -66,8 +64,10 @@ public class BrowserFrame extends JFrame {
 	private final JButton reload = new JButton("更新");
 	private final JButton openTabs = new JButton("新しいタブ");
 	private final JButton bookmarkButton = new JButton("☆");
+	final JButton goButton = new JButton("移動");
 	
 	private final JLabel statusBar = new JLabel();
+	final JLabel addressLabel = new JLabel("アドレス(D)");
 	
 	private final JMenu favoriteMenu = new JMenu("お気に入り(A)");
 	
@@ -129,9 +129,13 @@ public class BrowserFrame extends JFrame {
 		setVisible(true);
 	}
 
+	// clientのハンドラ
 	private void registerClientHandlers() {
 		
+		// 表示に関するハンドラ
 		client_.addDisplayHandler(new CefDisplayHandlerAdapter() {
+			
+			// URLを渡すハンドラ
 			@Override
 			public void onAddressChange(CefBrowser browser, CefFrame frame, String url) {
 				SwingUtilities.invokeLater(() -> {
@@ -141,6 +145,7 @@ public class BrowserFrame extends JFrame {
 				});
 			}
 			
+			// タイトルを変えるハンドラ
 			@Override
 			public void onTitleChange(CefBrowser browser, String text) {
 				SwingUtilities.invokeLater(() -> {
@@ -166,6 +171,7 @@ public class BrowserFrame extends JFrame {
 				});
 			}
 			
+			// ステータスメッセージのハンドラ
 			@Override
 			public void onStatusMessage(CefBrowser browser, String value) {
 				if(!browser.equals(currentBrowser())) {
@@ -178,18 +184,19 @@ public class BrowserFrame extends JFrame {
 			}
 		});
 		
+		// 新しいタブに関するハンドラ
 		client_.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
 			@Override
 			public boolean onBeforePopup(CefBrowser browser, CefFrame frame,
 					String targetUrl, String targetFrame) {
 				SwingUtilities.invokeLater(() -> {
 					addTab(targetUrl, false);
-					
 				});
 				return true;
 			}
 		});
 		
+		// ウィンドウフォーカスに関するハンドラ
 		client_.addFocusHandler(new CefFocusHandlerAdapter() {
 			@Override
 			public void onGotFocus(CefBrowser browser) {
@@ -205,6 +212,7 @@ public class BrowserFrame extends JFrame {
 			}
 		});
 		
+		// 戻る・進むボタンに関するハンドラ
 		client_.addLoadHandler(new CefLoadHandlerAdapter() {
 			@Override
 			public void onLoadingStateChange(
@@ -231,20 +239,12 @@ public class BrowserFrame extends JFrame {
 		});
 	}
 
+	// アドレスバーに処理を追加するメソッド
 	private void registerAddressBarListener() {
-		address_.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				String url = UrlUtil.toURL(address_.getText());
-				
-				if(url == null) {
-					return;
-				}else {
-					currentBrowser().loadURL(url);
-				}
-			}
-		});
+		// アドレスバーから検索する処理
+		address_.addActionListener(e -> loadFromAddressBar());
 		
+		// アドレスバーにウィンドウフォーカスを当てる
 		address_.addFocusListener(new FocusAdapter() {
 			@Override
 			public void focusGained(FocusEvent e) {
@@ -256,54 +256,67 @@ public class BrowserFrame extends JFrame {
 		});
 	}
 	
+	// 処理を追加するメソッド
 	private void registerActions() {
+		//　戻るボタン
 		back.addActionListener(e -> {
 			if(currentBrowser().canGoBack()) {
 				currentBrowser().goBack();
 			}
 		});
 		
+		// 進むボタン
 		forward.addActionListener(e -> {
 			if(currentBrowser().canGoForward()) {
 				currentBrowser().goForward();
 			}
 		});
 		
+		// 更新ボタン
 		reload.addActionListener(e -> {
 			currentBrowser().reload();
 		});
 		
+		// ブラウザを終了
 		exitMenu.addActionListener(e -> {
 			exitApp();
 		});
 		
+		// 更新
 		reloadMenu.addActionListener(e -> {
 			currentBrowser().reload();
 		});
 		
+		// 新しいタブ
 		newTabs.addActionListener(e -> {
 			openNewTab();
 		});
 		
+		// タブを閉じる
 		closeTabs.addActionListener(e -> {
 			closeCurrentTab();
 		});
 		
+		// 新しいタブボタン
 		openTabs.addActionListener(e -> {
 			openNewTab();
 		});
 		
+		// お気に入りの整理
 		bookmarkDispose.addActionListener(e -> {
 			new BookmarkDialog(BrowserFrame.this, bookmarkStore,
 					() -> { refreshFavoriteMenu(); updateBookmarkButton(currentBrowser().getURL()); })
 																						.setVisible(true);
 		});
 		
+		// バージョン情報
 		versionInfo.addActionListener(e -> {
 			JOptionPane.showMessageDialog(BrowserFrame.this, "VERSION: DEMO", "バージョン情報",
 					JOptionPane.INFORMATION_MESSAGE);
 		});
 		
+		// ブックマークボタン
+		// 1回押すとブックマークに追加、もう1回押すとブックマークから削除
 		bookmarkButton.addActionListener(e -> {
 			String currentURL = currentBrowser().getURL();
 			if(currentURL == null || currentURL.isEmpty()) return;
@@ -317,6 +330,7 @@ public class BrowserFrame extends JFrame {
 			updateBookmarkButton(currentURL);
 		});
 		
+		// ページが変わった時にタイトルをセットする
 		jTab.addChangeListener(e -> {
 			CefBrowser cb = currentBrowser();
 			
@@ -337,6 +351,7 @@ public class BrowserFrame extends JFrame {
 		dispose();
 	}
 	
+	// 新しいタブを開くメソッド
 	private void addTab(String url, boolean isNewTab) {
 		final CefBrowser browser;
 		final Component browserUI;
@@ -360,6 +375,7 @@ public class BrowserFrame extends JFrame {
 		jTab.setSelectedComponent(browserUI);
 	}
 	
+	// タブを閉じる
 	private void closeTab(Component c) {
 		final BrowserTab bt = urls.get(c);
 		
@@ -380,10 +396,12 @@ public class BrowserFrame extends JFrame {
 		}
 	}
 	
+	// 新しいタブを開く(Googleのトップページを開く)
 	private void openNewTab() {
 		addTab(UrlUtil.GOOGLE_URL, true);
 	}
 	
+	// 現在開いているページを返すメソッド
 	private CefBrowser currentBrowser() {
 		final BrowserTab bt = urls.get(jTab.getSelectedComponent());
 		
@@ -394,14 +412,17 @@ public class BrowserFrame extends JFrame {
 		}
 	}
 	
+	// タイトルバーの文字
 	private String createTitle() {
 		return " - " + Constants.APP_NAME;
 	}
 	
+	// 現在のタブを閉じる
 	private void closeCurrentTab() {
 		closeTab(jTab.getSelectedComponent());
 	}
 	
+	// お気に入りを整理ダイアログを再読み込みするメソッド
 	private void refreshFavoriteMenu() {
 		favoriteMenu.removeAll();
 		favoriteMenu.add(bookmarkDispose);
@@ -423,12 +444,23 @@ public class BrowserFrame extends JFrame {
 		}
 	}
 	
+	// ブックマークに追加した時に☆マークを更新するメソッド
 	private void updateBookmarkButton(String url) {
 			
 		if(url != null && bookmarkStore.isBookmarked(url)) {
 			bookmarkButton.setText("★");
 		}else {
 			bookmarkButton.setText("☆");
+		}
+	}
+	
+	// URLを読み込むメソッド
+	private void loadFromAddressBar() {
+		String url = UrlUtil.toURL(address_.getText());
+		if(url == null) {
+			return;
+		}else {
+			currentBrowser().loadURL(url);
 		}
 	}
 	
@@ -463,16 +495,25 @@ public class BrowserFrame extends JFrame {
 		return bar;
 	}
 	
+	// ページの表示とアドレスバーを作るメソッド
 	private JPanel createMainPanel() {
 		final JPanel panel = new JPanel(new BorderLayout());
 		final JPanel gather = new JPanel(new BorderLayout());
 		final JPanel statusbarpanel = new JPanel(new BorderLayout());
 		final JPanel subPanel = new JPanel(new BorderLayout());
 		
+		goButton.setFocusable(false);
+		bookmarkButton.setFocusable(false);
+		
+		addressLabel.setDisplayedMnemonic(KeyEvent.VK_D);
+		addressLabel.setLabelFor(address_);
+		
 		statusBar.setPreferredSize(new Dimension(0, 20));
 		
-		subPanel.add(bookmarkButton);
+		subPanel.add(goButton, BorderLayout.WEST);
+		subPanel.add(bookmarkButton, BorderLayout.EAST);
 		
+		gather.add(addressLabel, BorderLayout.WEST);
 		gather.add(address_, BorderLayout.CENTER);
 		gather.add(subPanel, BorderLayout.EAST);
 		
@@ -482,9 +523,12 @@ public class BrowserFrame extends JFrame {
 		panel.add(jTab, BorderLayout.CENTER);
 		panel.add(statusbarpanel, BorderLayout.SOUTH);
 		
+		goButton.addActionListener(e -> loadFromAddressBar());
+		
 		return panel;
 	}
 	
+	// 戻る・進むなどのボタンを作るメソッド
 	private JToolBar createToolBar() {
 		final JToolBar toolBar = new JToolBar();
 		

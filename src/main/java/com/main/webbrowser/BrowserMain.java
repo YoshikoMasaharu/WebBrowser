@@ -1,10 +1,8 @@
 package com.main.webbrowser;
 
-import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
-import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
 
 import java.awt.Font;
@@ -22,6 +20,8 @@ public class BrowserMain {
 						CefInitializationException, IOException, InterruptedException {
 		try {
 			MetalLookAndFeel.setCurrentTheme(new DefaultMetalTheme());
+			
+			// UIの見た目を設定
 			UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -33,6 +33,7 @@ public class BrowserMain {
 		BrowserFrame frame = new BrowserFrame(UrlUtil.GOOGLE_URL, useOsr, false, args);
 	}
 	
+	// ツールバーなどのフォントを設定するメソッド
 	private static void applyGlobalFont() {
 		Enumeration<Object> uiKeys = UIManager.getDefaults().keys();
 		List<Object> list = Collections.list(uiKeys);
