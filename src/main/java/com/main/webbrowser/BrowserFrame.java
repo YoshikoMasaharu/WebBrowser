@@ -86,6 +86,7 @@ public class BrowserFrame extends JFrame {
 		CefAppBuilder builder = new CefAppBuilder();
 		
 		builder.getCefSettings().windowless_rendering_enabled = useOSR;
+		builder.getCefSettings().locale = "ja";
 		
 		builder.setAppHandler(new MavenCefAppHandlerAdapter() {
 			@Override
